@@ -713,7 +713,7 @@ the top bar, buttons and links. Never `goto` an inner route such as
 // GOOD: starts at the root, navigates via UI
 await loginPage.open(process.env.BASE_URL!)
 await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-await sideNavComponent.openRecruitment()
+await leftNavigationComponents.openRecruitment()
 
 // BAD: jumps straight to an inner page
 await page.goto('/web/index.php/recruitment/addCandidate')
@@ -751,17 +751,17 @@ only finished when it has been checked.
 // GOOD: one step per phase, each verifying its own outcome
 test('QA-201 | User can add a candidate and find it in the candidates list', async ({ page }) => {
   const loginPage = new LoginPage(page)
-  const sideNavComponent = new SideNavComponent(page)
+  const leftNavigationComponents = new LeftNavigationComponents(page)
   const candidatesPage = new CandidatesPage(page)
 
   await test.step('Log in to OrangeHRM', async () => {
     await loginPage.open(process.env.BASE_URL!)
     await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-    await expect(sideNavComponent.menu).toBeVisible()
+    await expect(leftNavigationComponents.menu).toBeVisible()
   })
 
   await test.step('Open Recruitment from the side navigation', async () => {
-    await sideNavComponent.openRecruitment()
+    await leftNavigationComponents.openRecruitment()
     await expect(page).toHaveURL(/\/recruitment\/viewCandidates$/)
     await expect(candidatesPage.candidatesHeading).toBeVisible()
   })
@@ -770,14 +770,14 @@ test('QA-201 | User can add a candidate and find it in the candidates list', asy
 // BAD: flat body; the trace is an undifferentiated list of clicks
 test('QA-201 | User can add a candidate', async ({ page }) => {
   await loginPage.login(...)
-  await sideNavComponent.openRecruitment()
+  await leftNavigationComponents.openRecruitment()
   await candidatesPage.openAddCandidate()
 })
 
 // BAD: assertions pooled in a trailing step instead of verifying each phase
 await test.step('Log in', async () => { await loginPage.login(...) })
 await test.step('Verify everything', async () => {
-  await expect(sideNavComponent.menu).toBeVisible()
+  await expect(leftNavigationComponents.menu).toBeVisible()
   await expect(page).toHaveURL(/\/recruitment\/viewCandidates$/)
 })
 ```
@@ -797,13 +797,13 @@ for stitching unrelated journeys into one test.
 // GOOD: focused test — one journey, verified as it goes
 test('QA-001 | User can log in with valid credentials', async ({ page }) => {
   const loginPage = new LoginPage(page)
-  const sideNavComponent = new SideNavComponent(page)
+  const leftNavigationComponents = new LeftNavigationComponents(page)
 
   await test.step('Log in with valid credentials', async () => {
     await loginPage.open(process.env.BASE_URL!)
     await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
     await expect(page).toHaveURL(/\/dashboard\/index$/)
-    await expect(sideNavComponent.menu).toBeVisible()
+    await expect(leftNavigationComponents.menu).toBeVisible()
   })
 })
 

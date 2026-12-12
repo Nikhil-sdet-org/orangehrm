@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LoginPage } from '../../../playwright-utils/UI/pages/auth/login-page'
-import { SideNavComponent } from '../../../playwright-utils/UI/pages/navigation/side-nav-component'
+import { LeftNavigationComponents } from '../../../playwright-utils/UI/pages/navigation/left-navigation-components'
 import { CandidatesPage } from '../../../playwright-utils/UI/pages/recruitment/candidates-page'
 import { VacanciesPage } from '../../../playwright-utils/UI/pages/recruitment/vacancies-page'
 import { testData } from '../../../playwright-utils/UI/test-data/recruitment.data'
@@ -8,7 +8,7 @@ import { testData } from '../../../playwright-utils/UI/test-data/recruitment.dat
 test.describe('Recruitment', () => {
   test('QA-201 | User can add a candidate and find it in the candidates list', { tag: '@sanity' }, async ({ page }) => {
     const loginPage = new LoginPage(page)
-    const sideNavComponent = new SideNavComponent(page)
+    const leftNavigationComponents = new LeftNavigationComponents(page)
     const candidatesPage = new CandidatesPage(page)
     const vacanciesPage = new VacanciesPage(page)
     let vacancyName = ''
@@ -19,11 +19,11 @@ test.describe('Recruitment', () => {
     await test.step('Log in to OrangeHRM', async () => {
       await loginPage.open(process.env.BASE_URL!)
       await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-      await expect(sideNavComponent.menu).toBeVisible()
+      await expect(leftNavigationComponents.menu).toBeVisible()
     })
 
     await test.step('Open Recruitment from the side navigation', async () => {
-      await sideNavComponent.openRecruitment()
+      await leftNavigationComponents.openRecruitment()
       await expect(page).toHaveURL(/\/recruitment\/viewCandidates$/)
       await expect(candidatesPage.candidatesHeading).toBeVisible()
     })

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LoginPage } from '../../../playwright-utils/UI/pages/auth/login-page'
-import { SideNavComponent } from '../../../playwright-utils/UI/pages/navigation/side-nav-component'
+import { LeftNavigationComponents } from '../../../playwright-utils/UI/pages/navigation/left-navigation-components'
 import { PersonalDetailsPage } from '../../../playwright-utils/UI/pages/my-info/personal-details-page'
 import { ContactDetailsPage } from '../../../playwright-utils/UI/pages/my-info/contact-details-page'
 import { EmergencyContactsPage } from '../../../playwright-utils/UI/pages/my-info/emergency-contacts-page'
@@ -11,18 +11,18 @@ test.describe('My Info', () => {
 
   test.beforeEach(async ({ page }) => {
     const loginPage = new LoginPage(page)
-    const sideNavComponent = new SideNavComponent(page)
+    const leftNavigationComponents = new LeftNavigationComponents(page)
     personalDetailsPage = new PersonalDetailsPage(page)
 
     await test.step('Log in to OrangeHRM', async () => {
       await loginPage.open(process.env.BASE_URL!)
       await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-      await expect(sideNavComponent.menu).toBeVisible()
+      await expect(leftNavigationComponents.menu).toBeVisible()
     })
 
     await test.step('Open My Info from the side navigation', async () => {
       const sectionsLoaded = personalDetailsPage.waitForSectionsToLoad()
-      await sideNavComponent.openMyInfo()
+      await leftNavigationComponents.openMyInfo()
       await sectionsLoaded
       await expect(page).toHaveURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+$/)
       await expect(personalDetailsPage.heading).toBeVisible()
