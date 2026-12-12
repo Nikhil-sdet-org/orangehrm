@@ -5,7 +5,7 @@ import { LoginPage } from '../../../playwright-utils/UI/pages/auth/login-page'
 import { LeftNavigationComponents } from '../../../playwright-utils/UI/pages/navigation/left-navigation-components'
 import { testData } from '../../../playwright-utils/UI/test-data/admin.data'
 
-test.describe('Admin', () => {
+test.describe('Qualifications', () => {
   test('QA-401 | Admin can add a skill and see it in the skills list', { tag: '@sanity' }, async ({ page }) => {
     const loginPage = new LoginPage(page)
     const leftNavigationComponents = new LeftNavigationComponents(page)

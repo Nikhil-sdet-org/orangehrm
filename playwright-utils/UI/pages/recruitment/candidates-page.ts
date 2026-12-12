@@ -7,6 +7,8 @@ import { chooseDropdownOption, labelledField } from '../../helpers/methods'
 export class CandidatesPage {
   public readonly candidatesHeading: Locator
   public readonly addButton: Locator
+  public readonly candidatesFilterForm: Locator
+  public readonly jobTitleFilterSelect: Locator
   public readonly candidateNameInput: Locator
   public readonly searchButton: Locator
   public readonly recordsFoundLabel: Locator
@@ -39,6 +41,10 @@ export class CandidatesPage {
     // The button's accessible name carries an icon glyph before "Add", so exact matching
     // fails; it is the only button on the list page whose name contains "Add"
     this.addButton = this.page.getByRole('button', { name: 'Add' })
+    // The list page renders one form, the filter; its Search button names it
+    this.candidatesFilterForm = this.page.locator('form', { has: this.page.getByRole('button', { name: 'Search', exact: true }) })
+    // The custom select is a focusable div with no role; tabindex is the only authored hook on it
+    this.jobTitleFilterSelect = labelledField(this.candidatesFilterForm, 'Job Title').locator('[tabindex="0"]')
     // The filter's label is not tied to its input; the placeholder is unique on the page
     this.candidateNameInput = this.page.getByPlaceholder('Type for hints...')
     this.searchButton = this.page.getByRole('button', { name: 'Search', exact: true })
@@ -78,12 +84,22 @@ export class CandidatesPage {
     return this.page.getByRole('row').filter({ has: this.page.getByRole('cell', { name: fullName, exact: true }) })
   }
 
+  // The select's options render in a page-level listbox with real roles
+  jobTitleFilterOption(jobTitle: string): Locator {
+    return this.page.getByRole('listbox').getByRole('option', { name: jobTitle, exact: true })
+  }
+
   candidateNameOption(fullName: string): Locator {
     return this.page.getByRole('listbox').getByRole('option', { name: fullName, exact: true })
   }
 
   async openVacancies() {
     await this.vacanciesLink.click()
+  }
+
+  // One click, but it opens a widget whose options the spec then reads
+  async openJobTitleFilter() {
+    await this.jobTitleFilterSelect.click()
   }
 
   async openAddCandidate() {
