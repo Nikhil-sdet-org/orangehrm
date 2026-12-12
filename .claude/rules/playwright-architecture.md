@@ -21,7 +21,7 @@ paths: [tests/**,playwright-utils/**,playwright.config.ts]
 
 - One TypeScript class per page or major component
 - File name: kebab-case (`login-page.ts`, `emergency-contacts-page.ts`)
-- Class name: PascalCase + `Page` (or component-appropriate) suffix (`LoginPage`, `SideNavComponent`)
+- Class name: PascalCase + `Page` (or component-appropriate) suffix (`LoginPage`, `LeftNavigationComponents`)
 - **Locators are `public readonly` properties assigned in the constructor.** Declare each one on the class, build it in the constructor body, and name it after the element (`usernameInput`, `menu`, `candidateSavedMessage`). `page.locator(...)` builds a descriptor and never touches the DOM, so constructing eagerly costs nothing and resolution still happens at use time
 - **No inline locators in methods.** A method uses the properties; it never builds a selector. `await this.nameInput.fill(name)`, never `await this.page.locator('input').nth(2).fill(name)`. One definition per element means one place to fix when the DOM moves
 - **The spec asserts on the properties directly**: `await expect(candidatesPage.candidateSavedMessage).toBeVisible()`. Property access, no call parentheses, and the assertion auto-waits exactly as it would on an inline locator
@@ -91,16 +91,16 @@ The spec drives the steps and owns every assertion:
 ```typescript
 import { expect, test } from '@playwright/test'
 import { LoginPage } from '../../../playwright-utils/UI/pages/auth/login-page'
-import { SideNavComponent } from '../../../playwright-utils/UI/pages/navigation/side-nav-component'
+import { LeftNavigationComponents } from '../../../playwright-utils/UI/pages/navigation/left-navigation-components'
 
 test('QA-001 | User can log in and sees the side navigation', async ({ page }) => {
   const loginPage = new LoginPage(page)
-  const sideNavComponent = new SideNavComponent(page)
+  const leftNavigationComponents = new LeftNavigationComponents(page)
 
   await test.step('Log in to OrangeHRM', async () => {
     await loginPage.open(process.env.BASE_URL!)
     await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-    await expect(sideNavComponent.menu).toBeVisible()
+    await expect(leftNavigationComponents.menu).toBeVisible()
   })
 })
 ```
@@ -110,7 +110,7 @@ test('QA-001 | User can log in and sees the side navigation', async ({ page }) =
 For widgets reused across pages (the side panel, the top bar, a confirmation dialog), create a separate class. Components follow the same rules as pages.
 
 ```typescript
-export class SideNavComponent {
+export class LeftNavigationComponents {
   public readonly menu: Locator
   public readonly myInfoLink: Locator
   public readonly recruitmentLink: Locator
@@ -239,7 +239,7 @@ playwright-utils/
       auth/
         login-page.ts
       navigation/
-        side-nav-component.ts  # Components shared across modules
+        left-navigation-components.ts  # Components shared across modules
       my-info/
         personal-details-page.ts
         contact-details-page.ts
@@ -463,7 +463,7 @@ When all tests in a `test.describe` block share the same setup steps (such as lo
 ```typescript
 import { expect, test } from '@playwright/test'
 import { LoginPage } from '../../../playwright-utils/UI/pages/auth/login-page'
-import { SideNavComponent } from '../../../playwright-utils/UI/pages/navigation/side-nav-component'
+import { LeftNavigationComponents } from '../../../playwright-utils/UI/pages/navigation/left-navigation-components'
 import { PersonalDetailsPage } from '../../../playwright-utils/UI/pages/my-info/personal-details-page'
 
 test.describe('My Info', () => {
@@ -471,12 +471,12 @@ test.describe('My Info', () => {
 
   test.beforeEach(async ({ page }) => {
     const loginPage = new LoginPage(page)
-    const sideNavComponent = new SideNavComponent(page)
+    const leftNavigationComponents = new LeftNavigationComponents(page)
     personalDetailsPage = new PersonalDetailsPage(page)
 
     await loginPage.open(process.env.BASE_URL!)
     await loginPage.login(process.env.TEST_USERNAME!, process.env.TEST_PASSWORD!)
-    await sideNavComponent.openMyInfo()
+    await leftNavigationComponents.openMyInfo()
   })
 
   test('QA-101 | User can update personal details from My Info', { tag: '@regression' }, async () => {

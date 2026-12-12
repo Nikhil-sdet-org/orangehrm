@@ -1,14 +1,16 @@
 import { type Locator, type Page } from '@playwright/test'
 
-export class SideNavComponent {
+export class LeftNavigationComponents {
   public readonly menu: Locator
   public readonly myInfoLink: Locator
   public readonly recruitmentLink: Locator
+  public readonly adminLink: Locator
 
   constructor(private page: Page) {
     this.menu = this.page.getByRole('navigation', { name: 'Sidepanel' })
     this.myInfoLink = this.menu.getByRole('link', { name: 'My Info' })
     this.recruitmentLink = this.menu.getByRole('link', { name: 'Recruitment' })
+    this.adminLink = this.menu.getByRole('link', { name: 'Admin' })
   }
 
   async openMyInfo() {
@@ -17,5 +19,9 @@ export class SideNavComponent {
 
   async openRecruitment() {
     await this.recruitmentLink.click()
+  }
+
+  async openAdmin() {
+    await this.adminLink.click()
   }
 }

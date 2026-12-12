@@ -10,7 +10,24 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : 2,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: [
+    ['html', { open: 'never' }],
+    ['list'],
+    // Raw results only; `npm run allure:generate` turns them into the report
+    [
+      'allure-playwright',
+      {
+        resultsDir: 'allure-results',
+        detail: true, // keep the RequestHandler's test.step() per call in the Allure timeline
+        suiteTitle: false,
+        environmentInfo: {
+          BASE_URL: process.env.BASE_URL ?? 'https://opensource-demo.orangehrmlive.com',
+          TEST_ENV: process.env.TEST_ENV ?? 'qa',
+          NODE_VERSION: process.version,
+        },
+      },
+    ],
+  ],
   timeout: 60_000, // Measured: QA-101 runs 22–30s on the shared demo and timed out at 30s on chromium and webkit
   expect: { timeout: 10_000 },
 
