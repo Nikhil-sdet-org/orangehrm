@@ -28,7 +28,7 @@ const qaTestData = {
     // QA-411 creates the exact "Bhangra Instructor" in the same file and the two run in
     // parallel, so this case's title is a prefix the page object completes per run
     jobTitle: {
-      titlePrefix: 'Bhangra Instructor ',
+      titlePrefix: 'Bhangra - Gidda Instructor ',
       description: 'Malwai Gidda Instructor with boliyan',
       specificationFileNamePrefix: 'bhangra-',
       note: 'Bhangra keeps body fit and mood happy',

@@ -15,3 +15,17 @@ export async function chooseDropdownOption(page: Page, trigger: Locator, option:
   await trigger.click()
   await page.getByRole('listbox').getByRole('option', { name: option, exact: true }).click()
 }
+
+// OrangeHRM's employee autocomplete (Hiring Manager, Interviewer) fills a page-level listbox
+// that shows "Searching...." before results arrive and "No Records Found" when nothing
+// matches; neither is an employee. Where any employee will do, the shared demo's employees
+// are added, renamed and deleted by other visitors, so no name can be pinned in data: the
+// hint only has to match someone, and the first real suggestion is taken and its name returned.
+export async function chooseFirstSuggestion(page: Page, input: Locator, hint: string) {
+  const suggestions = page.getByRole('listbox').getByRole('option').filter({ hasNotText: /^(Searching\.*|No Records Found)$/ })
+  await input.pressSequentially(hint)
+  await suggestions.first().waitFor()
+  const suggestionName = (await suggestions.first().textContent())?.trim() ?? ''
+  await suggestions.first().click()
+  return suggestionName
+}

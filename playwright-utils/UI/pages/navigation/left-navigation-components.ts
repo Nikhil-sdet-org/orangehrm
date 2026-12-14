@@ -5,12 +5,18 @@ export class LeftNavigationComponents {
   public readonly myInfoLink: Locator
   public readonly recruitmentLink: Locator
   public readonly adminLink: Locator
+  public readonly pimLink: Locator
 
   constructor(private page: Page) {
     this.menu = this.page.getByRole('navigation', { name: 'Sidepanel' })
     this.myInfoLink = this.menu.getByRole('link', { name: 'My Info' })
     this.recruitmentLink = this.menu.getByRole('link', { name: 'Recruitment' })
     this.adminLink = this.menu.getByRole('link', { name: 'Admin' })
+    this.pimLink = this.menu.getByRole('link', { name: 'PIM' })
+  }
+
+  async openPim() {
+    await this.pimLink.click()
   }
 
   async openMyInfo() {

@@ -1,19 +1,28 @@
 import { type Locator, type Page } from '@playwright/test'
 import { faker } from '@faker-js/faker'
-import { chooseDropdownOption, labelledField } from '../../helpers/methods'
+import { chooseDropdownOption, chooseFirstSuggestion, labelledField } from '../../helpers/methods'
 
 // The Recruitment > Vacancies screens: the list, the Add Vacancy form, and the
 // Edit Vacancy page a saved vacancy lands on
 export class VacanciesPage {
   public readonly vacanciesHeading: Locator
   public readonly addButton: Locator
+  public readonly vacanciesFilterForm: Locator
+  public readonly vacancyFilterSelect: Locator
+  public readonly searchButton: Locator
+  public readonly recordsFoundLabel: Locator
+  public readonly vacanciesTable: Locator
+  // Only rendered while a row is selected
+  public readonly deleteSelectedButton: Locator
+  public readonly confirmDeleteButton: Locator
+  // Toasts render in an aria-live region with no role; the region plus its text identifies one
+  public readonly vacancyDeletedMessage: Locator
 
   public readonly addVacancyHeading: Locator
   public readonly addVacancyForm: Locator
   public readonly vacancyNameInput: Locator
   public readonly jobTitleSelect: Locator
   public readonly hiringManagerInput: Locator
-  public readonly hiringManagerSuggestions: Locator
   public readonly saveVacancyButton: Locator
 
   public readonly editVacancyHeading: Locator
@@ -26,6 +35,16 @@ export class VacanciesPage {
     // The button's accessible name carries an icon glyph before "Add", so exact matching
     // fails; it is the only button on the list page whose name contains "Add"
     this.addButton = this.page.getByRole('button', { name: 'Add' })
+    // The list page renders one form, the filter; its Search button names it
+    this.vacanciesFilterForm = this.page.locator('form', { has: this.page.getByRole('button', { name: 'Search', exact: true }) })
+    // The custom select is a focusable div with no role; tabindex is the only authored hook on it
+    this.vacancyFilterSelect = labelledField(this.vacanciesFilterForm, 'Vacancy').locator('[tabindex="0"]')
+    this.searchButton = this.vacanciesFilterForm.getByRole('button', { name: 'Search', exact: true })
+    this.recordsFoundLabel = this.page.getByText(/Records? Found$/)
+    this.vacanciesTable = this.page.getByRole('table')
+    this.deleteSelectedButton = this.page.getByRole('button', { name: 'Delete Selected' })
+    this.confirmDeleteButton = this.page.getByRole('dialog').getByRole('button', { name: 'Yes, Delete' })
+    this.vacancyDeletedMessage = this.page.locator('[aria-live="assertive"]', { hasText: 'Successfully Deleted' })
 
     this.addVacancyHeading = this.page.getByRole('heading', { name: 'Add Vacancy', level: 6 })
     // The form is the heading's sibling, not its descendant, so `has` cannot scope it.
@@ -35,9 +54,6 @@ export class VacanciesPage {
     // The custom select is a focusable div with no role; tabindex is the only authored hook on it
     this.jobTitleSelect = labelledField(this.addVacancyForm, 'Job Title').locator('[tabindex="0"]')
     this.hiringManagerInput = labelledField(this.addVacancyForm, 'Hiring Manager').locator('input')
-    // The listbox shows a "Searching...." placeholder before results arrive, and
-    // "No Records Found" when nothing matches; neither is an employee
-    this.hiringManagerSuggestions = this.page.getByRole('listbox').getByRole('option').filter({ hasNotText: /^(Searching\.*|No Records Found)$/ })
     this.saveVacancyButton = this.addVacancyForm.getByRole('button', { name: 'Save' })
 
     this.editVacancyHeading = this.page.getByRole('heading', { name: 'Edit Vacancy', level: 6 })
@@ -45,6 +61,30 @@ export class VacanciesPage {
     this.editVacancyForm = this.page.locator('xpath=//h6[normalize-space()="Edit Vacancy"]/following-sibling::form')
     this.savedVacancyNameInput = labelledField(this.editVacancyForm, 'Vacancy Name').locator('input')
     this.candidatesLink = this.page.getByRole('navigation', { name: 'Topbar Menu' }).getByRole('link', { name: 'Candidates' })
+  }
+
+  vacancyRow(vacancyName: string): Locator {
+    return this.vacanciesTable.getByRole('row').filter({ has: this.page.getByRole('cell', { name: vacancyName, exact: true }) })
+  }
+
+  // The row's own delete button has no accessible name (an icon only), so the row is
+  // selected instead. Its checkbox input is covered by a styled span that takes the
+  // click, so the cell that wraps it is the click target.
+  vacancySelectCell(vacancyName: string): Locator {
+    return this.vacancyRow(vacancyName).getByRole('cell').filter({ has: this.page.getByRole('checkbox') })
+  }
+
+  // The shared demo's list grows with every visitor's vacancies and paginates, so the
+  // list is narrowed to the one vacancy before its row is looked for
+  async filterByVacancy(vacancyName: string) {
+    await chooseDropdownOption(this.page, this.vacancyFilterSelect, vacancyName)
+    await this.searchButton.click()
+  }
+
+  async deleteVacancy(vacancyName: string) {
+    await this.vacancySelectCell(vacancyName).click()
+    await this.deleteSelectedButton.click()
+    await this.confirmDeleteButton.click()
   }
 
   async openAddVacancy() {
@@ -62,15 +102,9 @@ export class VacanciesPage {
     await chooseDropdownOption(this.page, this.jobTitleSelect, jobTitle)
   }
 
-  // Any employee is a valid hiring manager, and the shared demo's employees are added,
-  // renamed and deleted by other visitors, so no name can be pinned in data. The hint
-  // only has to match someone; the first suggestion is taken and its name returned.
+  // Any employee is a valid hiring manager; the helper says why the first suggestion is taken
   async chooseHiringManager(hint: string) {
-    await this.hiringManagerInput.pressSequentially(hint)
-    await this.hiringManagerSuggestions.first().waitFor()
-    const hiringManagerName = (await this.hiringManagerSuggestions.first().textContent())?.trim() ?? ''
-    await this.hiringManagerSuggestions.first().click()
-    return hiringManagerName
+    return chooseFirstSuggestion(this.page, this.hiringManagerInput, hint)
   }
 
   async saveVacancy() {

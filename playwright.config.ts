@@ -28,7 +28,9 @@ export default defineConfig({
       },
     ],
   ],
-  timeout: 60_000, // Measured: QA-101 runs 22–30s on the shared demo and timed out at 30s on chromium and webkit
+  // Measured: QA-101 runs 22–30s on the shared demo and timed out at 30s on chromium and webkit;
+  // QA-202 (five candidate status changes plus three cleanups) runs 66–78s and timed out at 60s
+  timeout: 120_000,
   expect: { timeout: 10_000 },
 
   use: {
