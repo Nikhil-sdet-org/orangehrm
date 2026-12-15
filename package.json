@@ -1,7 +1,7 @@
 {
   "name": "orangehrm",
   "version": "1.0.0",
-  "description": "",
+  "description": "Playwright test runner with typescript",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
