@@ -197,4 +197,4 @@ This project is licensed under the [MIT License](LICENSE).
 ## Author
 
 **Nikhil** — QA / SDET
-linkedin.com/in/nikhil-jasra-7171j/
+[LinkedIn](https://www.linkedin.com/in/nikhil-jasra-7171j/)
