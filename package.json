@@ -17,7 +17,7 @@
     "test:allure": "npm run allure:clean && playwright test; npm run allure:generate"
   },
   "keywords": [],
-  "author": "",
+  "author": "Nikhil SDET",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
