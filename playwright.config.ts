@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : 2,
+  workers: process.env.CI ? 2 : 4,
   reporter: [
     ['html', { open: 'never' }],
     ['list'],
@@ -50,7 +50,7 @@ export default defineConfig({
     // file fully parallel would split it across workers and sign in once per worker
     { name: 'api', testMatch: /API\/.*\.spec\.ts/, fullyParallel: false },
     { name: 'chromium', testMatch: /UI\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    // { name: 'firefox', testMatch: /UI\/.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
-    // { name: 'webkit', testMatch: /UI\/.*\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+    { name: 'firefox', testMatch: /UI\/.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: /UI\/.*\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
   ],
 });

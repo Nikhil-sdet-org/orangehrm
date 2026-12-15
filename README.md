@@ -4,15 +4,19 @@
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Allure](https://img.shields.io/badge/Report-Allure-orange)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 An end-to-end **UI and REST API** test automation framework for [OrangeHRM](https://opensource-demo.orangehrmlive.com), an open-source HR management app.
 It is built with Playwright and TypeScript and runs in GitHub Actions on every push and every night.
+
+![Allure report: 28 tests, 100% passed across API, Chromium, Firefox and WebKit](docs/images/allure-report.png)
 
 ---
 
 ## Highlights
 
 - **UI + API in one framework.** The UI tests use the Page Object Model. The API tests use a layered design: request handler → API clients → specs.
+- **Cross-browser.** UI tests run on Chromium, Firefox and WebKit.
 - **Hybrid tests.** Test data is created through the API and then checked in the UI (see `QA-602`). This makes the tests faster and more reliable than setting everything up through the UI.
 - **JSON schema validation.** Every API response is checked against a JSON schema with [AJV](https://ajv.js.org/), using custom matchers (`shouldMatchSchema`, `shouldEqual`).
 - **Self-cleaning tests.** Any data a test creates is deleted in `try/finally`, so the shared demo stays clean even when a test fails.
@@ -29,6 +33,7 @@ It is built with Playwright and TypeScript and runs in GitHub Actions on every p
 |---|---|
 | Test runner / browser automation | Playwright Test |
 | Language | TypeScript |
+| Browsers | Chromium, Firefox, WebKit |
 | API schema validation | AJV |
 | Test data | @faker-js/faker |
 | Reporting | Playwright HTML, Allure |
@@ -37,13 +42,25 @@ It is built with Playwright and TypeScript and runs in GitHub Actions on every p
 
 ---
 
+## Design decisions
+
+- **No shared login state (`storageState` is not used, on purpose).** Each test signs in by itself instead of reusing a saved session. That keeps every test independent: tests can run in parallel and in any order, one test's failure or logout can't break another, and a session expiring on the shared demo site can't make the whole suite fail. The cost is a few extra seconds per test, which is worth it for reliability.
+- **API for setup, UI for checks.** Creating test data through the API is faster and less flaky than clicking through forms, so UI tests stay short and focused on what they actually verify.
+- **Clean up in `try/finally`.** The demo site is shared and public, so every test removes what it created even when an assertion fails. This stops leftover data from affecting later runs.
+- **Schema checks on every API response.** Checking the full response shape with AJV catches breaking API changes (missing or renamed fields, wrong types) that checking only a few values would miss.
+- **User-facing locators.** `getByRole` and `getByLabel` match what a user sees rather than CSS classes or DOM structure, so the tests break less often when the UI's markup changes.
+- **Per-environment test data.** Keeping data sets for `qa`, `rc` and `regression` separate lets the same tests run against different environments without code changes.
+
+---
+
 ## Project structure
 
 ```
 orangehrm/
 ├── .github/workflows/playwright.yml   # CI: API + UI jobs, nightly schedule
-├── playwright.config.ts               # projects (api, chromium), reporters, timeouts
+├── playwright.config.ts               # projects (api, chromium, firefox, webkit), reporters, timeouts
 ├── allurerc.mjs                       # Allure report config
+├── docs/images/                       # README screenshots
 ├── tests/
 │   ├── API/
 │   │   ├── auth/                      # login API tests
@@ -88,6 +105,8 @@ orangehrm/
 
 Tests are tagged `@sanity` and `@regression` so you can run a subset.
 
+**Latest full run:** 28 tests (4 API + 8 UI on each of Chromium, Firefox and WebKit), **100% passed** in about 3m 44s.
+
 ---
 
 ## Getting started
@@ -102,7 +121,7 @@ Tests are tagged `@sanity` and `@regression` so you can run a subset.
 git clone https://github.com/Nikhil-sdet-org/orangehrm.git
 cd orangehrm
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
 ### Configure credentials
@@ -121,9 +140,11 @@ Then fill in `TEST_USERNAME` and `TEST_PASSWORD`. The public demo shows its cred
 ## Running the tests
 
 ```bash
-npm test                                   # everything (API + UI)
+npm test                                   # everything (API + all browsers)
 npx playwright test --project=api          # API tests only
-npx playwright test --project=chromium     # UI tests only
+npx playwright test --project=chromium     # UI tests on Chromium
+npx playwright test --project=firefox      # UI tests on Firefox
+npx playwright test --project=webkit       # UI tests on WebKit
 npx playwright test --grep @sanity         # sanity subset
 npx playwright test -g "QA-601"            # a single test by ID
 npm run headed                             # watch the browser
@@ -148,8 +169,7 @@ npm run test:allure     # clean, run the tests, generate the report
 npm run allure:open
 ```
 
-<!-- Add a screenshot of your Allure report here, for example:
-![Allure report](docs/allure-report.png) -->
+![Allure report](docs/images/allure-report.png)
 
 ---
 
@@ -165,6 +185,12 @@ It has two jobs:
 
 Both jobs upload the HTML report. When a UI test fails, its traces, screenshots and videos are uploaded too.
 Credentials come from the repository secrets `TEST_USERNAME` and `TEST_PASSWORD`.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
